@@ -1,0 +1,4 @@
+# Impede o acesso direto aos ficheiros desta pasta
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>

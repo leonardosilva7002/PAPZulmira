@@ -1,0 +1,3 @@
+Gestor
+	User: admin@gymmanager.pt
+	Pass: Admin123!
