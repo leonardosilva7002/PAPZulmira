@@ -42,6 +42,8 @@ include __DIR__ . '/includes/header.php';
     <div>
       <h2>Onde estamos</h2>
       <p><?= e(GINASIO_MORADA) ?></p>
+      <p><button class="botao botao-sec botao-pequeno" type="button" data-mapa="https://www.google.com/maps?q=<?= e(rawurlencode(GINASIO_MORADA)) ?>&amp;output=embed">Mostrar mapa</button></p>
+      <p><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode(GINASIO_MORADA)) ?>">Abrir no Google Maps</a></p>
       <p>Telefone: <a href="tel:<?= e(preg_replace('/\s+/', '', GINASIO_TELEFONE)) ?>"><?= e(GINASIO_TELEFONE) ?></a><br>
          Email: <a href="mailto:<?= e(GINASIO_EMAIL) ?>"><?= e(GINASIO_EMAIL) ?></a></p>
       <h2>Horário de funcionamento</h2>

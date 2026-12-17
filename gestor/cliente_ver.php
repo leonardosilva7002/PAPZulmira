@@ -27,6 +27,9 @@ include __DIR__ . '/includes/header.php';
     <dt>Email</dt><dd><?= e($c['email']) ?></dd>
     <dt>Telefone</dt><dd><?= e($c['telefone'] ?: '—') ?></dd>
     <dt>Nascimento</dt><dd><?= data_pt($c['data_nascimento']) ?></dd>
+    <dt>Morada</dt><dd><?= e(trim($c['morada'] . ' ' . $c['codigo_postal'] . ' ' . $c['localidade']) ?: '—') ?></dd>
+    <dt>NIF</dt><dd><?= e($c['nif'] ?: '—') ?></dd>
+    <dt>Conta no site</dt><dd><?= $c['password_hash'] ? 'Sim' : 'Não' ?></dd>
     <dt>Cliente desde</dt><dd><?= data_pt($c['criado_em']) ?></dd>
     <dt>Notas</dt><dd><?= $c['notas'] ? nl2br(e($c['notas'])) : '—' ?></dd>
   </dl>
@@ -38,7 +41,7 @@ include __DIR__ . '/includes/header.php';
   <thead><tr><th>Plano</th><th>Início</th><th>Fim</th><th>Origem</th><th>Estado</th></tr></thead>
   <tbody>
   <?php foreach ($inscricoes as $i): ?>
-    <tr><td><?= e($i['plano']) ?> <small>(<?= preco($i['preco']) ?>/mês)</small></td><td><?= data_pt($i['data_inicio']) ?></td><td><?= data_pt($i['data_fim']) ?></td>
+    <tr><td><?= e($i['plano']) ?> <small>(<?= preco($i['preco']) ?>/mês<?= $i['desconto'] ? ', cupão ' . e($i['cupao_codigo']) . ' −' . (int)$i['desconto'] . '%' : '' ?>)</small></td><td><?= data_pt($i['data_inicio']) ?></td><td><?= data_pt($i['data_fim']) ?></td>
         <td><?= $i['origem'] === 'site' ? 'Site' : 'Gestor' ?></td><td><?= etq_inscricao($i['estado']) ?></td></tr>
   <?php endforeach; ?>
   <?php if (!$inscricoes): ?><tr><td colspan="5" class="vazio">Sem inscrições.</td></tr><?php endif; ?>

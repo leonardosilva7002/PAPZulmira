@@ -7,6 +7,10 @@ $planos = db()->query('SELECT id, nome, preco FROM planos WHERE ativo = 1 ORDER 
 $idsValidos = array_column($planos, 'id');
 
 $v = ['nome' => '', 'email' => '', 'telefone' => '', 'nascimento' => '', 'plano' => (int)($_GET['plano'] ?? 0)];
+$v['cupao'] = trim((string)($_GET['cupao'] ?? ''));
+if ($eu = cliente_atual()) {
+    $v = array_merge($v, ['nome' => $eu['nome'], 'email' => $eu['email'], 'telefone' => $eu['telefone'], 'nascimento' => (string)$eu['data_nascimento']]);
+}
 $erros = [];
 $sucesso = false;
 
@@ -16,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $v['telefone']   = trim($_POST['telefone'] ?? '');
     $v['nascimento'] = trim($_POST['nascimento'] ?? '');
     $v['plano']      = (int)($_POST['plano'] ?? 0);
+    $v['cupao']      = strtoupper(trim($_POST['cupao'] ?? ''));
+    $cupao = $v['cupao'] !== '' ? cupao_valido($v['cupao']) : null;
 
     if (!csrf_ok())                                         $erros[] = 'A sessão expirou. Recarrega a página e tenta outra vez.';
     if (!empty($_POST['website']))                          $erros[] = 'Pedido inválido.'; // campo-armadilha para robôs
@@ -29,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = 'A data de nascimento não é válida (idade mínima: 16 anos).';
         }
     }
+    if ($v['cupao'] !== '' && !$cupao)                     $erros[] = 'O cupão não existe ou já não é válido.';
     if (empty($_POST['rgpd']))                              $erros[] = 'Tens de aceitar o tratamento dos dados para poderes enviar o pedido.';
 
     if (!$erros && muito_rapido('inscricao')) {
@@ -55,8 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ->execute([$v['nome'], $v['email'], $v['telefone'], $v['nascimento'] ?: null]);
                     $clienteId = (int)$pdo->lastInsertId();
                 }
-                $pdo->prepare('INSERT INTO inscricoes (cliente_id, plano_id, data_inicio, estado, origem) VALUES (?, ?, CURDATE(), "pendente", "site")')
-                    ->execute([$clienteId, $v['plano']]);
+                $pdo->prepare('INSERT INTO inscricoes (cliente_id, plano_id, data_inicio, estado, origem, cupao_codigo, desconto, desconto_meses) VALUES (?, ?, CURDATE(), "pendente", "site", ?, ?, ?)')
+                    ->execute([$clienteId, $v['plano'], $cupao['codigo'] ?? '', $cupao['desconto'] ?? 0, $cupao['meses'] ?? 0]);
                 $pdo->commit();
                 $sucesso = true;
             } catch (PDOException $ex) {
@@ -124,9 +131,12 @@ include __DIR__ . '/includes/header.php';
         </div>
       </div>
 
+      <label for="cupao">Cupão <small>(opcional)</small></label>
+      <input id="cupao" name="cupao" type="text" maxlength="30" value="<?= e($v['cupao']) ?>">
+
       <label class="caixa">
         <input type="checkbox" name="rgpd" value="1"<?= !empty($_POST['rgpd']) ? ' checked' : '' ?>>
-        <span>Aceito que o <?= e(GINASIO_NOME) ?> guarde os meus dados apenas para tratar da inscrição e comunicar comigo.</span>
+        <span>Aceito que o <?= e(GINASIO_NOME) ?> guarde os meus dados apenas para tratar da inscrição e comunicar comigo (<a href="privacidade.php">política de privacidade</a>).</span>
       </label>
 
       <button class="botao" type="submit">Enviar pedido</button>

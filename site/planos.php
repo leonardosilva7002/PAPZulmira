@@ -38,22 +38,7 @@ include __DIR__ . '/includes/header.php';
 <section class="seccao seccao-clara">
   <div class="largura estreita">
     <h2>Perguntas frequentes</h2>
-    <details>
-      <summary>Como funciona o pedido de inscrição?</summary>
-      <p>Preenches o formulário com os teus dados e o plano que queres. A nossa equipa valida o pedido e contacta-te para combinar o primeiro dia e o pagamento.</p>
-    </details>
-    <details>
-      <summary>Como pago a mensalidade?</summary>
-      <p>Na receção, por numerário, Multibanco ou MB WAY, ou por transferência bancária. A mensalidade vence no dia 8 de cada mês.</p>
-    </details>
-    <details>
-      <summary>Posso cancelar quando quiser?</summary>
-      <p>Sim. Basta avisar a receção. Não há fidelização nem penalizações.</p>
-    </details>
-    <details>
-      <summary>Posso experimentar antes de me inscrever?</summary>
-      <p>Podes. <a href="contactos.php">Escreve-nos</a> e marcamos uma visita ou uma aula experimental.</p>
-    </details>
+    <p><a class="botao botao-sec" href="faq.php">Ver as perguntas frequentes</a></p>
   </div>
 </section>
 <?php include __DIR__ . '/includes/footer.php'; ?>

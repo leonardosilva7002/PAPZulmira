@@ -10,7 +10,11 @@ $itens = [
     'planos'      => ['Planos',       'planos.php',       0],
     'servicos'    => ['Serviços',     'servicos.php',     0],
     'horarios'    => ['Horários',     'horarios.php',     0],
+    'categorias'  => ['Categorias',   'categorias.php',   0],
+    'cupoes'      => ['Cupões',       'cupoes.php',       0],
+    'noticias'    => ['Notícias',     'noticias.php',     0],
     'mensagens'   => ['Mensagens',    'mensagens.php',    $naoLidas],
+    'utilizadores'=> ['Utilizadores', 'utilizadores.php', 0],
 ];
 ?>
 <!DOCTYPE html>
@@ -22,8 +26,9 @@ $itens = [
 <title><?= e($titulo) ?> · Gestor GymManager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/gestor.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../site/images/favicon.png">
+<link rel="stylesheet" href="assets/css/gestor.css?v=<?= filemtime(__DIR__ . '/../assets/css/gestor.css') ?>">
 </head>
 <body class="app">
 <aside class="lateral" id="lateral">

@@ -69,7 +69,7 @@ include __DIR__ . '/includes/header.php';
   <?php foreach ($lista as $i): ?>
     <tr>
       <td><a href="cliente_ver.php?id=<?= (int)$i['cliente_id'] ?>"><strong><?= e($i['cliente']) ?></strong></a></td>
-      <td><?= e($i['plano']) ?> <small><?= preco($i['preco']) ?></small></td>
+      <td><?= e($i['plano']) ?> <small><?= preco($i['preco']) ?></small><?= $i['desconto'] ? '<br><small>Cupão ' . e($i['cupao_codigo']) . ' (−' . (int)$i['desconto'] . '%)</small>' : '' ?></td>
       <td><?= data_pt($i['data_inicio']) ?><?= $i['data_fim'] ? '<br><small>até ' . data_pt($i['data_fim']) . '</small>' : '' ?></td>
       <td><?= $i['origem'] === 'site' ? 'Site' : 'Gestor' ?></td>
       <td><?= etq_inscricao($i['estado']) ?></td>

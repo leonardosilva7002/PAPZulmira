@@ -52,3 +52,38 @@ function linhas(?string $texto): array
 {
     return array_values(array_filter(array_map('trim', preg_split('/\R/', (string)$texto))));
 }
+
+const METODOS = ['numerario' => 'Numerário', 'multibanco' => 'Multibanco', 'mbway' => 'MB WAY', 'transferencia' => 'Transferência'];
+const MESES = [1 => 'janeiro', 2 => 'fevereiro', 3 => 'março', 4 => 'abril', 5 => 'maio', 6 => 'junho',
+               7 => 'julho', 8 => 'agosto', 9 => 'setembro', 10 => 'outubro', 11 => 'novembro', 12 => 'dezembro'];
+
+function ir(string $url): void { header('Location: ' . $url); exit; }
+
+function data_pt(?string $d): string
+{
+    $t = $d ? strtotime($d) : false;
+    return $t ? date('d/m/Y', $t) : '—';
+}
+
+function mes_pt(string $d): string
+{
+    $t = strtotime($d);
+    return MESES[(int)date('n', $t)] . ' ' . date('Y', $t);
+}
+
+/** Lista de erros de um formulário. */
+function mostrar_erros(array $erros): void
+{
+    if (!$erros) return;
+    echo '<div class="aviso aviso-erro" role="alert"><ul>';
+    foreach ($erros as $m) echo '<li>' . e($m) . '</li>';
+    echo '</ul></div>';
+}
+
+/** Cupão ativo e dentro da validade, ou null. */
+function cupao_valido(string $codigo): ?array
+{
+    $st = db()->prepare('SELECT * FROM cupoes WHERE codigo = ? AND ativo = 1 AND (validade IS NULL OR validade >= CURDATE())');
+    $st->execute([$codigo]);
+    return $st->fetch() ?: null;
+}

@@ -3,7 +3,10 @@ require __DIR__ . '/includes/init.php';
 $titulo = 'Serviços';
 $pagina = 'servicos';
 
-$servicos = db()->query('SELECT * FROM servicos WHERE ativo = 1 ORDER BY ordem, nome')->fetchAll();
+$categoria = (int)($_GET['categoria'] ?? 0);
+$st = db()->prepare('SELECT * FROM servicos WHERE ativo = 1 AND (? = 0 OR categoria_id = ?) ORDER BY ordem, nome');
+$st->execute([$categoria, $categoria]);
+$servicos = $st->fetchAll();
 $aulas = [];
 foreach (db()->query('SELECT servico_id, dia_semana, hora_inicio FROM horarios WHERE ativo = 1 AND servico_id IS NOT NULL ORDER BY dia_semana, hora_inicio') as $h) {
     $aulas[$h['servico_id']][] = DIAS_CURTOS[$h['dia_semana']] . ' ' . hora($h['hora_inicio']);
@@ -22,6 +25,7 @@ include __DIR__ . '/includes/header.php';
     <?php if (!$servicos): ?>
       <p>Ainda não há serviços publicados.</p>
     <?php endif; ?>
+    <?php if ($categoria): ?><p><a href="servicos.php">Ver todas as categorias</a></p><?php endif; ?>
     <ul class="servicos-detalhe">
       <?php foreach ($servicos as $s): ?>
         <li>

@@ -17,6 +17,8 @@ function admin_atual(): ?array { return $_SESSION['admin'] ?? null; }
 function exigir_login(): void
 {
     if (!admin_atual()) ir('login.php');
+    $st = db()->prepare('SELECT nome, email FROM admins WHERE id = ?');
+    $st->execute([admin_atual()['id']]);
+    if (!($linha = $st->fetch())) { unset($_SESSION['admin']); ir('login.php'); }
+    $_SESSION['admin'] = array_merge(admin_atual(), $linha);
 }
-
-echo'<link rel="icon" type="image/png" href="../site/images/favicon.png">';

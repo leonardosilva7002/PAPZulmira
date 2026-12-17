@@ -17,3 +17,9 @@ const FUNCIONAMENTO = [
     'Sábado'          => '09:00 – 18:00',
     'Domingo'         => '09:00 – 14:00',
 ];
+
+// ---- Recuperação de palavra-passe ----
+// O XAMPP não envia emails. Em modo de demonstração o link aparece no ecrã,
+// e apenas para quem abre o site no próprio computador (localhost).
+// Num servidor real: pôr false e configurar o envio de email.
+define('MODO_DEMO', true);

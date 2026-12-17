@@ -5,6 +5,7 @@ $nav = [
     'servicos' => ['Serviços', 'servicos.php'],
     'planos'   => ['Planos',   'planos.php'],
     'horarios' => ['Horários', 'horarios.php'],
+    'noticias' => ['Notícias', 'noticias.php'],
     'contactos'=> ['Contactos','contactos.php'],
 ];
 ?>
@@ -12,13 +13,14 @@ $nav = [
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
+<?php if (!empty($base)): ?><base href="<?= e($base) ?>"><?php endif; ?>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($titulo) ?> · <?= e(GINASIO_NOME) ?></title>
 <meta name="description" content="Horários, planos e inscrição no <?= e(GINASIO_NOME) ?>.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
@@ -34,6 +36,11 @@ $nav = [
       <?php foreach ($nav as $chave => [$nome, $url]): ?>
         <a href="<?= $url ?>"<?= $pagina === $chave ? ' aria-current="page"' : '' ?>><?= $nome ?></a>
       <?php endforeach; ?>
+      <?php if (cliente_atual()): ?>
+        <a href="conta.php"<?= $pagina === 'conta' ? ' aria-current="page"' : '' ?>>A minha conta</a>
+      <?php else: ?>
+        <a href="login.php"<?= $pagina === 'conta' ? ' aria-current="page"' : '' ?>>Entrar</a>
+      <?php endif; ?>
       <a class="botao botao-pequeno" href="inscricao.php">Pedir inscrição</a>
     </nav>
   </div>

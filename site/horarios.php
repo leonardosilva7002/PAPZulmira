@@ -15,6 +15,14 @@ $st->execute($args);
 $porDia = array_fill(1, 7, []);
 foreach ($st as $h) { $porDia[$h['dia_semana']][] = $h; }
 $hoje = (int)date('N');
+
+$cliente = cliente_atual();
+$favoritas = [];
+if ($cliente) {
+    $st = db()->prepare('SELECT horario_id FROM favoritos WHERE cliente_id = ?');
+    $st->execute([$cliente['id']]);
+    $favoritas = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+}
 include __DIR__ . '/includes/header.php';
 ?>
 <section class="cabeca-pagina">
@@ -42,11 +50,17 @@ include __DIR__ . '/includes/header.php';
         <?php if ($aulas): ?>
           <ul>
             <?php foreach ($aulas as $a): ?>
-              <li>
+              <li id="aula-<?= (int)$a['id'] ?>">
                 <time><?= hora($a['hora_inicio']) ?>–<?= hora($a['hora_fim']) ?></time>
                 <strong><?= e($a['nome']) ?></strong>
                 <span><?= e($a['sala']) ?><?= $a['instrutor'] ? ' · ' . e($a['instrutor']) : '' ?></span>
                 <?php if ($a['vagas']): ?><span><?= (int)$a['vagas'] ?> lugares</span><?php endif; ?>
+                <?php if ($cliente): $fav = in_array((int)$a['id'], $favoritas, true); ?>
+                  <form method="post" action="favoritos.php"><?= csrf_field() ?>
+                    <input type="hidden" name="aula" value="<?= (int)$a['id'] ?>"><input type="hidden" name="voltar" value="horarios">
+                    <button class="favorita" name="acao" value="guardar" aria-pressed="<?= $fav ? 'true' : 'false' ?>"><?= $fav ? '★ Favorita' : '☆ Favorita' ?></button>
+                  </form>
+                <?php endif; ?>
               </li>
             <?php endforeach; ?>
           </ul>

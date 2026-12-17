@@ -8,7 +8,7 @@ $pdo = db();
 $clientes = $pdo->query("SELECT id, nome, email FROM clientes ORDER BY nome")->fetchAll();
 $planos   = $pdo->query('SELECT id, nome, preco FROM planos WHERE ativo = 1 ORDER BY ordem, preco')->fetchAll();
 
-$v = ['cliente' => (int)($_GET['cliente'] ?? 0), 'plano' => 0, 'inicio' => date('Y-m-d')];
+$v = ['cliente' => (int)($_GET['cliente'] ?? 0), 'plano' => 0, 'inicio' => date('Y-m-d'), 'cupao' => ''];
 $erros = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -16,6 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $v['cliente'] = (int)($_POST['cliente'] ?? 0);
     $v['plano']   = (int)($_POST['plano'] ?? 0);
     $v['inicio']  = trim($_POST['inicio'] ?? '');
+    $v['cupao']   = strtoupper(trim($_POST['cupao'] ?? ''));
+    $cupao = null;
+    if ($v['cupao'] !== '') {
+        $st = $pdo->prepare('SELECT * FROM cupoes WHERE codigo = ? AND ativo = 1 AND (validade IS NULL OR validade >= CURDATE())');
+        $st->execute([$v['cupao']]);
+        if (!($cupao = $st->fetch())) $erros[] = 'O cupão não existe ou já não é válido.';
+    }
 
     $st = $pdo->prepare('SELECT id FROM clientes WHERE id = ?'); $st->execute([$v['cliente']]);
     if (!$st->fetch()) $erros[] = 'Escolhe um cliente.';
@@ -31,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$erros) {
         $pdo->beginTransaction();
-        $pdo->prepare("INSERT INTO inscricoes (cliente_id, plano_id, data_inicio, estado, origem) VALUES (?, ?, ?, 'ativa', 'gestor')")
-            ->execute([$v['cliente'], $v['plano'], $v['inicio']]);
+        $pdo->prepare("INSERT INTO inscricoes (cliente_id, plano_id, data_inicio, estado, origem, cupao_codigo, desconto, desconto_meses) VALUES (?, ?, ?, 'ativa', 'gestor', ?, ?, ?)")
+            ->execute([$v['cliente'], $v['plano'], $v['inicio'], $cupao['codigo'] ?? '', $cupao['desconto'] ?? 0, $cupao['meses'] ?? 0]);
         $inscId = (int)$pdo->lastInsertId();
         $pdo->prepare("UPDATE clientes SET estado = 'ativo' WHERE id = ?")->execute([$v['cliente']]);
         criar_mensalidade($inscId, $v['cliente'], (float)$plano['preco'], date('Y-m-01', strtotime($v['inicio'])), $v['inicio']);
@@ -67,6 +74,8 @@ include __DIR__ . '/includes/header.php';
       </select></div>
     <div><label for="inicio">Data de início</label><input id="inicio" name="inicio" type="date" required value="<?= e($v['inicio']) ?>"></div>
   </div>
+  <label for="cupao">Cupão <small>(opcional)</small></label>
+  <input id="cupao" name="cupao" type="text" maxlength="30" value="<?= e($v['cupao']) ?>">
   <div class="form-botoes">
     <button class="botao" type="submit">Criar inscrição</button>
     <a class="botao botao-sec" href="inscricoes.php">Cancelar</a>

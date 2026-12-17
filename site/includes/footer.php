@@ -21,6 +21,7 @@
     </div>
   </div>
   <div class="largura rodape-fim">
+    <p><a href="faq.php">Perguntas frequentes</a> · <a href="privacidade.php">Privacidade e cookies</a> · <a href="termos.php">Termos e condições</a> · <a href="cancelamentos.php">Cancelamentos e devoluções</a></p>
     <p>© <?= date('Y') ?> <?= e(GINASIO_NOME) ?> · Projeto de Prova de Aptidão Profissional</p>
   </div>
 </footer>

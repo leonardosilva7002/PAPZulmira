@@ -29,8 +29,14 @@ $pedidos = $pdo->query("SELECT i.id, c.nome, p.nome AS plano, i.criado_em
 $emAtraso = $pdo->query("SELECT m.*, c.nome FROM mensalidades m JOIN clientes c ON c.id = m.cliente_id
                          WHERE m.estado = 'pendente' AND m.data_vencimento < CURDATE() ORDER BY m.data_vencimento LIMIT 6")->fetchAll();
 
+$porGerar = (int)$pdo->query("SELECT COUNT(*) FROM inscricoes i WHERE i.estado = 'ativa' AND i.data_inicio <= LAST_DAY(CURDATE())
+                            AND NOT EXISTS (SELECT 1 FROM mensalidades m WHERE m.inscricao_id = i.id AND DATE_FORMAT(m.referencia, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m'))")->fetchColumn();
+
 include __DIR__ . '/includes/header.php';
 ?>
+<?php if ($porGerar): ?>
+  <div class="aviso aviso-info">Há <?= $porGerar ?> inscrições ativas sem mensalidade este mês. <a href="mensalidades.php">Gerar mensalidades</a></div>
+<?php endif; ?>
 <div class="numeros">
   <a class="numero c-verde" href="clientes.php?estado=ativo"><strong><?= $ativos ?></strong><span>Clientes ativos</span></a>
   <a class="numero c-amarelo" href="inscricoes.php?estado=pendente"><strong><?= $pendentes ?></strong><span>Pedidos de inscrição por validar</span></a>

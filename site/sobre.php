@@ -13,6 +13,19 @@ include __DIR__ . '/includes/header.php';
   </div>
 </section>
 
+<section class="seccao seccao-clara">
+  <div class="largura duas-colunas">
+    <div>
+      <h2>A nossa história</h2>
+      <p>Começámos como um ginásio de bairro, com uma sala de musculação e a ideia de que ninguém deve treinar sem orientação. Com o tempo juntámos as aulas de grupo e o treino acompanhado, sem perder a proximidade.</p>
+    </div>
+    <div>
+      <h2>A nossa missão</h2>
+      <p>Ajudar cada pessoa a criar o hábito de treinar, com acompanhamento, segurança e preços claros.</p>
+    </div>
+  </div>
+</section>
+
 <section class="seccao">
   <div class="largura duas-colunas">
     <div>

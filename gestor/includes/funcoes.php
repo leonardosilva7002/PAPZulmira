@@ -74,11 +74,20 @@ function etq_inscricao(string $e): string
 
 // ---- Regras de negócio: mensalidades ----
 
+/** SQL do valor a cobrar: aplica o desconto da inscrição (alias i) enquanto durar. */
+function sql_valor(string $preco, string $mes): string
+{
+    return "IF(i.desconto > 0 AND (i.desconto_meses = 0
+               OR PERIOD_DIFF(DATE_FORMAT($mes, '%Y%m'), DATE_FORMAT(i.data_inicio, '%Y%m')) < i.desconto_meses),
+               ROUND($preco * (100 - i.desconto) / 100, 2), $preco)";
+}
+
 /** Cria (se ainda não existir) a mensalidade de uma inscrição para um mês. */
 function criar_mensalidade(int $inscricaoId, int $clienteId, float $valor, string $referencia, string $vencimento): void
 {
-    db()->prepare('INSERT IGNORE INTO mensalidades (inscricao_id, cliente_id, referencia, valor, data_vencimento) VALUES (?, ?, ?, ?, ?)')
-        ->execute([$inscricaoId, $clienteId, $referencia, $valor, $vencimento]);
+    db()->prepare('INSERT IGNORE INTO mensalidades (inscricao_id, cliente_id, referencia, valor, data_vencimento)
+                   SELECT i.id, ?, ?, ' . sql_valor('?', '?') . ', ? FROM inscricoes i WHERE i.id = ?')
+        ->execute([$clienteId, $referencia, $referencia, $valor, $valor, $vencimento, $inscricaoId]);
 }
 
 /** Gera as mensalidades de todas as inscrições ativas para o mês 'AAAA-MM'. Devolve quantas foram criadas. */
@@ -90,11 +99,11 @@ function gerar_mensalidades(string $mes): int
     $venc = $mes . '-' . str_pad((string)VENCIMENTO_DIA, 2, '0', STR_PAD_LEFT);
     $st = db()->prepare(
         "INSERT IGNORE INTO mensalidades (inscricao_id, cliente_id, referencia, valor, data_vencimento)
-         SELECT i.id, i.cliente_id, ?, p.preco, ?
+         SELECT i.id, i.cliente_id, ?, " . sql_valor('p.preco', '?') . ", ?
          FROM inscricoes i JOIN planos p ON p.id = i.plano_id
          WHERE i.estado = 'ativa' AND i.data_inicio <= ? AND (i.data_fim IS NULL OR i.data_fim >= ?)"
     );
-    $st->execute([$ini, $venc, $fim, $ini]);
+    $st->execute([$ini, $ini, $venc, $fim, $ini]);
     return $st->rowCount();
 }
 
